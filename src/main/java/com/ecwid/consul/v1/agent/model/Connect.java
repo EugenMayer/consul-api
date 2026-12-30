@@ -11,7 +11,7 @@
 package com.ecwid.consul.v1.agent.model;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * Service mesh (Connect) settings of a service registration.

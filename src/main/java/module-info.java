@@ -50,8 +50,8 @@ module com.ecwid.consul.api {
 	requires transitive java.net.http;
 
 	requires com.fasterxml.jackson.annotation;
-	requires com.fasterxml.jackson.core;
-	requires transitive com.fasterxml.jackson.databind;
+	requires tools.jackson.core;
+	requires transitive tools.jackson.databind;
 	requires org.checkerframework.checker.qual;
 	requires org.slf4j;
 }

@@ -51,7 +51,7 @@ class ErrorHandlingIntegrationTest {
 
 	private static void assertErrorText(OperationException e, String expectedPart) {
 		assertNotNull(e.getStatusContent(), "error body is missing");
-		String text = e.getStatusContent().asText();
+		String text = e.getStatusContent().asString();
 		assertTrue(text.toLowerCase(Locale.ROOT).contains(expectedPart), "unexpected error body: " + text);
 		assertTrue(e.getMessage().contains(text), "message does not contain the error body: " + e.getMessage());
 	}

@@ -26,8 +26,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import com.ecwid.consul.json.JsonUtil;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.TextNode;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.StringNode;
 
 /**
  * Provides various HTTP related utility functions.
@@ -154,7 +154,7 @@ final class HttpUtils {
 		if (isJson(contentType)) {
 			content = JsonUtil.toJsonNode(body);
 		} else if (body.length > 0) {
-			content = TextNode.valueOf(new String(body, StandardCharsets.UTF_8).strip());
+			content = StringNode.valueOf(new String(body, StandardCharsets.UTF_8).strip());
 		}
 		return new ConsulHttpResponse(statusCode, content, consulEffectiveConsistency, consulKnownLeader,
 				consulLastContact, consulIndex);

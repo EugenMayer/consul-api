@@ -10,19 +10,20 @@
 
 package com.ecwid.consul.json;
 
-import java.io.IOException;
 import java.io.InputStream;
 import java.util.Objects;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
 
 import com.fasterxml.jackson.annotation.JsonInclude.Include;
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.DeserializationFeature;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.ObjectWriter;
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.DeserializationFeature;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectWriter;
+import tools.jackson.databind.MapperFeature;
+import tools.jackson.databind.json.JsonMapper;
 
 /**
  * Provides utilities for serializing a POJO (Plain old Java Object) to JSON.
@@ -36,14 +37,16 @@ public final class JsonUtil {
 	private static final String CONTENT_NOT_NULL_MSG = "content cannot be null";
 	private static final String SERIALIZE_ERROR = "Unable to serialize object to JSON";
 	private static final String DESERIALIZE_ERROR = "Unable to deserialize JSON into object";
-	private static final ObjectMapper OBJ_MAPPER = new ObjectMapper();
-
-	static {
-		// do not fail if the property does not exist
-		OBJ_MAPPER.configure(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES, false);
-		// do not include null fields in the serialized output
-		OBJ_MAPPER.setSerializationInclusion(Include.NON_NULL);
-	}
+	private static final ObjectMapper OBJ_MAPPER = JsonMapper.builder()
+			// do not fail if the property does not exist
+			.disable(DeserializationFeature.FAIL_ON_UNKNOWN_PROPERTIES)
+			// Consul may send null for a number or boolean, keep the field's default then
+			.disable(DeserializationFeature.FAIL_ON_NULL_FOR_PRIMITIVES)
+			// serialize properties in declaration order
+			.disable(MapperFeature.SORT_PROPERTIES_ALPHABETICALLY)
+			// do not include null fields in the serialized output
+			.changeDefaultPropertyInclusion(inclusion -> inclusion.withValueInclusion(Include.NON_NULL))
+			.build();
 
 	private JsonUtil() {
 		// static utility class
@@ -60,7 +63,7 @@ public final class JsonUtil {
 		Objects.requireNonNull(src, OBJ_NOT_NULL_MSG);
 		try {
 			return OBJ_MAPPER.writeValueAsBytes(src);
-		} catch (JsonProcessingException e) {
+		} catch (JacksonException e) {
 			throw new JsonException(SERIALIZE_ERROR, e);
 		}
 	}
@@ -77,7 +80,7 @@ public final class JsonUtil {
 		try {
 			ObjectWriter writer = OBJ_MAPPER.writer();
 			return writer.writeValueAsBytes(node);
-		} catch (JsonProcessingException e) {
+		} catch (JacksonException e) {
 			throw new JsonException(SERIALIZE_ERROR, e);
 		}
 	}
@@ -93,7 +96,7 @@ public final class JsonUtil {
 		Objects.requireNonNull(src, OBJ_NOT_NULL_MSG);
 		try {
 			return OBJ_MAPPER.writeValueAsString(src);
-		} catch (JsonProcessingException e) {
+		} catch (JacksonException e) {
 			throw new JsonException(SERIALIZE_ERROR, e);
 		}
 	}
@@ -109,7 +112,7 @@ public final class JsonUtil {
 		Objects.requireNonNull(content, CONTENT_NOT_NULL_MSG);
 		try {
 			return OBJ_MAPPER.readTree(content);
-		} catch (JsonProcessingException e) {
+		} catch (JacksonException e) {
 			throw new JsonException(DESERIALIZE_ERROR, e);
 		}
 	}
@@ -124,7 +127,7 @@ public final class JsonUtil {
 	public static JsonNode toJsonNode(byte[] content) {
 		try {
 			return OBJ_MAPPER.readTree(content);
-		} catch (IOException e) {
+		} catch (JacksonException e) {
 			throw new JsonException(DESERIALIZE_ERROR, e);
 		}
 	}
@@ -141,7 +144,7 @@ public final class JsonUtil {
 		Objects.requireNonNull(in, "input stream cannot be null");
 		try {
 			return OBJ_MAPPER.readTree(in);
-		} catch (IOException e) {
+		} catch (JacksonException e) {
 			throw new JsonException(DESERIALIZE_ERROR, e);
 		}
 	}
@@ -159,7 +162,7 @@ public final class JsonUtil {
 		Objects.requireNonNull(node, NODE_NOT_NULL_MSG);
 		try {
 			return OBJ_MAPPER.treeToValue(node, type);
-		} catch (JsonProcessingException e) {
+		} catch (JacksonException e) {
 			throw new JsonException(DESERIALIZE_ERROR, e);
 		}
 	}
@@ -177,7 +180,7 @@ public final class JsonUtil {
 		Objects.requireNonNull(node, NODE_NOT_NULL_MSG);
 		try {
 			return OBJ_MAPPER.treeToValue(node, type);
-		} catch (JsonProcessingException e) {
+		} catch (JacksonException e) {
 			throw new JsonException(DESERIALIZE_ERROR, e);
 		}
 	}
@@ -195,7 +198,7 @@ public final class JsonUtil {
 		Objects.requireNonNull(content, CONTENT_NOT_NULL_MSG);
 		try {
 			return OBJ_MAPPER.readValue(content, type);
-		} catch (JsonProcessingException e) {
+		} catch (JacksonException e) {
 			throw new JsonException(DESERIALIZE_ERROR, e);
 		}
 	}
@@ -213,7 +216,7 @@ public final class JsonUtil {
 		Objects.requireNonNull(content, CONTENT_NOT_NULL_MSG);
 		try {
 			return OBJ_MAPPER.readValue(content, type);
-		} catch (JsonProcessingException e) {
+		} catch (JacksonException e) {
 			throw new JsonException(DESERIALIZE_ERROR, e);
 		}
 	}

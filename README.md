@@ -5,7 +5,7 @@ It covers the [API](https://developer.hashicorp.com/consul/api-docs) endpoints f
 
 Status:
 -------
-- Version `2.0.0-SNAPSHOT` (not yet released)
+- Version `3.0.0-SNAPSHOT` (next major release, see [Upgrading from 2.x](#upgrading-from-2x))
 - Requires **Java 25** or newer (compiled with `--release 25`)
 - Tested against **Consul 2.1.0** (default), 2.0.4 and 1.18.1
 - Known limitations (of Consul itself, not of this client):
@@ -15,7 +15,7 @@ Status:
 Dependencies:
 -------------
 - SLF4J (2.x)
-- Jackson Databind (2.x, for JSON processing)
+- Jackson Databind (3.x, for JSON processing)
 - Checker Framework qualifiers and Error Prone annotations (annotations only)
 
 HTTP is handled by the JDK's built-in [HttpClient](https://openjdk.org/groups/net/httpclient/intro.html); there is no third-party HTTP library.
@@ -28,7 +28,7 @@ Gradle (Kotlin DSL):
 
 ```kotlin
 dependencies {
-    implementation("io.github.eugenmayer:consul-api:2.0.0")
+    implementation("io.github.eugenmayer:consul-api:3.0.0")
 }
 ```
 
@@ -38,11 +38,11 @@ Maven:
 <dependency>
   <groupId>io.github.eugenmayer</groupId>
   <artifactId>consul-api</artifactId>
-  <version>2.0.0</version>
+  <version>3.0.0</version>
 </dependency>
 ```
 
-Replace `2.0.0` with the latest release.
+Replace `3.0.0` with the latest release.
 
 ### GitHub Packages (releases and snapshots)
 
@@ -85,7 +85,7 @@ Put `gpr.user` and `gpr.key` into `~/.gradle/gradle.properties` rather than into
 
 ### Releasing
 
-Create a GitHub release with the plain version as tag, e.g. `2.0.1` (no `v` prefix). The publish workflow builds and tests that version, then publishes it signed to GitHub Packages and Maven Central. Maven Central releases are permanent: a published version can't be changed or deleted. Running the publish workflow manually publishes the version from `gradle.properties` (usually a `-SNAPSHOT`) to GitHub Packages only.
+Create a GitHub release with the plain version as tag, e.g. `3.0.1` (no `v` prefix). The publish workflow builds and tests that version, then publishes it signed to GitHub Packages and Maven Central. Maven Central releases are permanent: a published version can't be changed or deleted. Running the publish workflow manually publishes the version from `gradle.properties` (usually a `-SNAPSHOT`) to GitHub Packages only.
 
 The workflow needs these repository secrets: `MAVEN_CENTRAL_USERNAME` and `MAVEN_CENTRAL_PASSWORD` (Central Portal user token), `SIGNING_KEY` (ASCII-armored private GPG key) and `SIGNING_KEY_PASSWORD`.
 
@@ -122,6 +122,15 @@ The HTTPS integration test uses a test CA and a certificate for `localhost` in `
 ```bash
 ./scripts/generate-test-certs.sh
 ```
+
+Upgrading from 2.x:
+-------------------
+3.0 uses Jackson 3 only; stay on 2.x if you need Jackson 2. Jackson types are part of the public API (`JsonUtil`, `ConsulHttpResponse.getContent()`, `OperationException.getStatusContent()`), so code using them has to change:
+- `com.fasterxml.jackson.core` and `com.fasterxml.jackson.databind` become `tools.jackson.core` and `tools.jackson.databind`, both as packages and as module names
+- the Maven group `com.fasterxml.jackson.core` becomes `tools.jackson.core` for `jackson-core` and `jackson-databind`
+- annotations such as `@JsonProperty` keep their `com.fasterxml.jackson.annotation` package
+
+See the [Jackson 3 migration guide](https://github.com/FasterXML/jackson/blob/main/jackson3/MIGRATING_TO_JACKSON_3.md) for the changes to Jackson itself.
 
 Migrating from Ecwid consul-api:
 --------------------------------

@@ -63,7 +63,7 @@ class HttpUtilsTest {
 		TrackingInputStream body = new TrackingInputStream("rpc error making call: EOF\n");
 		ConsulHttpResponse parsed = HttpUtils.parseResponse(response(500, "text/plain; charset=utf-8", body));
 		assertEquals(500, parsed.getStatusCode());
-		assertEquals("rpc error making call: EOF", parsed.getContent().asText());
+		assertEquals("rpc error making call: EOF", parsed.getContent().asString());
 		assertTrue(body.closed);
 	}
 
