@@ -5,7 +5,7 @@ import org.checkerframework.checker.nullness.qual.Nullable;
 
 import com.ecwid.consul.ConsulException;
 import com.ecwid.consul.transport.ConsulHttpResponse;
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Thrown when Consul answers a request with an HTTP error status; carries the status code and Consul's error body.
@@ -31,7 +31,7 @@ public final class OperationException extends ConsulException {
 			return message;
 		}
 		// text error bodies as plain text, JSON bodies as JSON
-		return message + "; " + (statusContent.isTextual() ? statusContent.asText() : statusContent.toString());
+		return message + "; " + (statusContent.isString() ? statusContent.asString() : statusContent.toString());
 	}
 
 	public OperationException(@NonNull ConsulHttpResponse httpResponse) {

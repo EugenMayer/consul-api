@@ -13,7 +13,7 @@ package com.ecwid.consul.v1.agent.model;
 import java.util.List;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import tools.jackson.databind.node.ObjectNode;
 
 /**
  * The configuration of a service mesh proxy.

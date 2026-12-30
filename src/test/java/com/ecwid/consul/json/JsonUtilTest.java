@@ -1,6 +1,7 @@
 package com.ecwid.consul.json;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayInputStream;
@@ -11,12 +12,13 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 import com.ecwid.consul.v1.acl.model.AclNodeIdentity;
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.node.ArrayNode;
-import com.fasterxml.jackson.databind.node.BooleanNode;
-import com.fasterxml.jackson.databind.node.JsonNodeFactory;
-import com.fasterxml.jackson.databind.node.ObjectNode;
+import com.ecwid.consul.v1.acl.model.AclToken;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.BooleanNode;
+import tools.jackson.databind.node.JsonNodeFactory;
+import tools.jackson.databind.node.ObjectNode;
 
 class JsonUtilTest {
 	@Test
@@ -80,5 +82,12 @@ class JsonUtilTest {
 		JsonNode node = JsonUtil.toJsonNode(
 				"{\"NodeName\":\"local-node\",\"Datacenter\":\"local-dc\"}".getBytes(StandardCharsets.UTF_8));
 		assertEquals(new AclNodeIdentity("local-node", "local-dc"), JsonUtil.toPOJO(node, AclNodeIdentity.class));
+	}
+
+	@Test
+	void testToPOJONullForPrimitive() {
+		AclToken token = JsonUtil.toPOJO("{\"Local\":null,\"CreateIndex\":null}", AclToken.class);
+		assertFalse(token.isLocal());
+		assertEquals(0, token.getCreateIndex());
 	}
 }

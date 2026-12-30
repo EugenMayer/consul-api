@@ -2,7 +2,7 @@ package com.ecwid.consul.transport;
 
 import org.checkerframework.checker.nullness.qual.Nullable;
 
-import com.fasterxml.jackson.databind.JsonNode;
+import tools.jackson.databind.JsonNode;
 
 /**
  * Represents a HTTP response from the Consul API.

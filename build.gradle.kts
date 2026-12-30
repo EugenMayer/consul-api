@@ -29,7 +29,7 @@ java {
 val mockitoAgent = configurations.create("mockitoAgent")
 
 dependencies {
-    api("com.fasterxml.jackson.core:jackson-databind:${versionOf("jacksonVersion")}")
+    api("tools.jackson.core:jackson-databind:${versionOf("jacksonVersion")}")
     api("org.checkerframework:checker-qual:${versionOf("checkerQualVersion")}")
     implementation("org.slf4j:slf4j-api:${versionOf("slf4jVersion")}")
     compileOnly("com.google.errorprone:error_prone_annotations:${versionOf("errorProneVersion")}")
